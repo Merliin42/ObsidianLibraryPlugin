@@ -1,43 +1,67 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import type LibraryPlugin from './main';
 
-/** The settings this plugin saves. */
-export interface MyPluginSettings {
-	/** An example text setting. */
-	mySetting: string;
+export interface LibrarySettings {
+	/** Personal key, required by SteamGridDB's API. */
+	steamGridDbKey: string;
+	/** One "Wikipedia name = vault name" pair per line. */
+	aliases: string;
 }
 
-/** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
+export const DEFAULT_SETTINGS: LibrarySettings = {
+	steamGridDbKey: '',
+	aliases: [
+		'PlayStation 5 = PS5',
+		'PlayStation 4 = PS4',
+		'Xbox Series = Xbox Series',
+		'Xbox Series X et Series S = Xbox Series',
+		'Xbox Series X et S = Xbox Series',
+		'Xbox Series X/S = Xbox Series',
+		'Xbox Series X|S = Xbox Series',
+		'Microsoft Windows = PC',
+		'PC = PC',
+		'Windows = PC',
+	].join('\n'),
 };
 
-/** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
-
-	constructor(app: App, plugin: MyPlugin) {
+export class LibrarySettingTab extends PluginSettingTab {
+	constructor(
+		app: App,
+		private plugin: LibraryPlugin,
+	) {
 		super(app, plugin);
-		this.plugin = plugin;
 	}
 
-	/** Builds the tab's content each time the user opens it. */
 	display(): void {
-		const { containerEl } = this;
-
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
-					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
+		this.containerEl.empty();
+		new Setting(this.containerEl)
+			.setName('SteamGridDB API key')
+			.setDesc(
+				'Needed for covers. Create one in your SteamGridDB preferences. It is stored unencrypted in the plugin folder.',
+			)
+			.addText((text) => {
+				text.inputEl.type = 'password';
+				text.setValue(this.plugin.settings.steamGridDbKey).onChange(
+					async (value) => {
+						this.plugin.settings.steamGridDbKey = value;
 						await this.plugin.saveSettings();
-					}),
-			);
+					},
+				);
+			});
+		new Setting(this.containerEl)
+			.setName('Name replacements')
+			.setDesc(
+				'One per line: name on Wikipedia = name of your note. Applies to platforms, genres, companies and series.',
+			)
+			.addTextArea((area) => {
+				area.inputEl.rows = 12;
+				area.inputEl.cols = 40;
+				area.setValue(this.plugin.settings.aliases).onChange(
+					async (value) => {
+						this.plugin.settings.aliases = value;
+						await this.plugin.saveSettings();
+					},
+				);
+			});
 	}
 }
