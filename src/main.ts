@@ -5,6 +5,7 @@ import {
 	LibrarySettings,
 	LibrarySettingTab,
 } from './settings';
+import { registerUpdateAll } from './update-all';
 
 export default class LibraryPlugin extends Plugin {
 	settings!: LibrarySettings;
@@ -16,6 +17,7 @@ export default class LibraryPlugin extends Plugin {
 			(await this.loadData()) as Partial<LibrarySettings>,
 		);
 		registerCommands(this);
+		registerUpdateAll(this);
 		this.addSettingTab(new LibrarySettingTab(this.app, this));
 	}
 

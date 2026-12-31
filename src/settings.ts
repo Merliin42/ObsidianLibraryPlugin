@@ -2,6 +2,8 @@ import { App, PluginSettingTab, Setting } from 'obsidian';
 import type LibraryPlugin from './main';
 
 export interface LibrarySettings {
+	/** Note whose properties every game should have, in order. */
+	templateName: string;
 	/** Personal key, required by SteamGridDB's API. */
 	steamGridDbKey: string;
 	/** One "Wikipedia name = vault name" pair per line. */
@@ -9,6 +11,7 @@ export interface LibrarySettings {
 }
 
 export const DEFAULT_SETTINGS: LibrarySettings = {
+	templateName: 'Modèle de Jeu Vidéo',
 	steamGridDbKey: '',
 	aliases: [
 		'PlayStation 5 = PS5',
@@ -34,6 +37,17 @@ export class LibrarySettingTab extends PluginSettingTab {
 
 	display(): void {
 		this.containerEl.empty();
+		new Setting(this.containerEl)
+			.setName('Game template')
+			.setDesc('Name of the template note.')
+			.addText((text) =>
+				text
+					.setValue(this.plugin.settings.templateName)
+					.onChange(async (value) => {
+						this.plugin.settings.templateName = value;
+						await this.plugin.saveSettings();
+					}),
+			);
 		new Setting(this.containerEl)
 			.setName('SteamGridDB API key')
 			.setDesc(

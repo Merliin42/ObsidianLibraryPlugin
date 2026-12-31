@@ -13,10 +13,10 @@ function report(error: unknown): void {
 }
 
 /** Set while a lookup runs, so two can't write to notes at once. */
-let busy = false;
+export let busy = false;
 
 /** Keeps a notice on screen for as long as the task runs. */
-async function withProgress<T>(
+export async function withProgress<T>(
 	task: (show: (message: string) => void) => Promise<T>,
 ): Promise<T> {
 	busy = true;
